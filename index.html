@@ -104,7 +104,7 @@
         .action-bar {
             display: flex;
             flex-wrap: wrap;
-            align-items: center;
+            align-items: flex-start;
             justify-content: space-between;
             gap: 0.85rem;
         }
@@ -132,20 +132,21 @@
             transform: translateY(-1px);
         }
 
-        /* 横断検索ボックス */
+        /* 横断検索ボックス（モリラジ風＋自動チップ化） */
         .search-area {
             flex: 1;
             min-width: 260px;
-            max-width: 480px;
+            max-width: 520px;
         }
 
         .search-box-wrap {
             display: flex;
             align-items: center;
+            gap: 5px;
             background: #f8faf9;
             border: 2px solid #b7d5bc;
-            border-radius: 8px;
-            padding: 0.25rem 0.6rem;
+            border-radius: 999px;
+            padding: 0.22rem 0.3rem 0.22rem 0.7rem;
             transition: border-color 0.2s, box-shadow 0.2s;
         }
 
@@ -157,16 +158,17 @@
 
         .search-label-icon {
             font-size: 1rem;
-            margin-right: 0.45rem;
             color: var(--primary-mid);
+            flex-shrink: 0;
         }
 
         #app-search-input {
             flex: 1;
+            min-width: 0;
             border: none;
             background: transparent;
-            font-size: 0.95rem;
-            padding: 0.4rem 0.2rem;
+            font-size: 0.93rem;
+            padding: 0.38rem 0.2rem;
             color: var(--text-color);
             outline: none;
             width: 100%;
@@ -180,7 +182,8 @@
             border-radius: 50%;
             width: 24px;
             height: 24px;
-            font-size: 0.85rem;
+            font-size: 0.82rem;
+            font-weight: bold;
             cursor: pointer;
             line-height: 1;
             flex-shrink: 0;
@@ -190,29 +193,81 @@
             background: #b9c9c2;
         }
 
+        .btn-search-go {
+            background: var(--primary-mid);
+            color: var(--white);
+            border: none;
+            border-radius: 999px;
+            padding: 0.4rem 0.9rem;
+            font-size: 0.82rem;
+            font-weight: bold;
+            cursor: pointer;
+            flex-shrink: 0;
+            white-space: nowrap;
+            transition: background-color 0.15s;
+        }
+
+        .btn-search-go:hover {
+            background: var(--primary-color);
+        }
+
+        .search-hint {
+            margin-top: 0.32rem;
+            padding-left: 0.4rem;
+            font-size: 0.72rem;
+            color: var(--muted-text);
+        }
+
+        /* 動的人気キーワードチップ（検索確定ログから自動生成） */
+        .hot-chips-area {
+            display: none;
+            margin-top: 0.55rem;
+            padding-top: 0.5rem;
+            border-top: 1px dashed #dce6df;
+        }
+
+        .hot-chips-label {
+            font-size: 0.74rem;
+            font-weight: bold;
+            color: var(--muted-text);
+            margin-bottom: 0.35rem;
+        }
+
         .quick-tags {
             display: flex;
             flex-wrap: wrap;
             align-items: center;
-            gap: 0.35rem;
-            margin-top: 0.4rem;
-            font-size: 0.78rem;
-            color: var(--muted-text);
+            gap: 0.38rem;
         }
 
         .quick-tag {
-            background: #eef4f0;
+            background: #f0fdf4;
             color: var(--primary-color);
-            border: 1px solid #cce0cf;
-            border-radius: 12px;
-            padding: 1px 9px;
-            font-size: 0.76rem;
+            border: 1px solid #86efac;
+            border-radius: 999px;
+            padding: 2px 10px;
+            font-size: 0.77rem;
+            font-weight: bold;
             cursor: pointer;
-            transition: background 0.15s;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            transition: all 0.15s;
         }
 
         .quick-tag:hover {
-            background: #d7ebd9;
+            background: #dcfce7;
+        }
+
+        .quick-tag.active {
+            background: var(--primary-mid);
+            border-color: var(--primary-mid);
+            color: var(--white);
+        }
+
+        .quick-tag-count {
+            font-size: 0.66rem;
+            opacity: 0.78;
         }
 
         /* タブナビゲーション */
@@ -867,19 +922,23 @@
                 <div class="search-area">
                     <div class="search-box-wrap">
                         <span class="search-label-icon" aria-hidden="true">🔍</span>
-                        <input type="text" id="app-search-input" placeholder="アプリ横断検索（例：立木、樹高、直径、etc）" aria-label="アプリ横断検索">
+                        <input
+                            type="search"
+                            id="app-search-input"
+                            maxlength="60"
+                            autocomplete="off"
+                            placeholder="アプリ横断検索（例：立木 直径、GPS）"
+                            aria-label="アプリ横断検索"
+                        >
                         <button type="button" id="search-clear-btn" title="検索をクリア" aria-label="検索をクリア">×</button>
+                        <button type="button" id="btn-search-go" class="btn-search-go">検索</button>
                     </div>
-                    <div class="quick-tags">
-                        <span>よく検索：</span>
-                        <button type="button" class="quick-tag" data-keyword="立木">立木</button>
-                        <button type="button" class="quick-tag" data-keyword="樹高">樹高</button>
-                        <button type="button" class="quick-tag" data-keyword="直径">直径</button>
-                        <button type="button" class="quick-tag" data-keyword="材積">材積</button>
-                        <button type="button" class="quick-tag" data-keyword="検知">検知</button>
-                        <button type="button" class="quick-tag" data-keyword="地図">地図</button>
-                        <button type="button" class="quick-tag" data-keyword="GPS">GPS</button>
-                        <button type="button" class="quick-tag" data-keyword="AI">AI</button>
+                    <div class="search-hint">スペース区切りでAND検索可</div>
+
+                    <!-- 利用者の検索確定ログから自動生成される人気キーワードチップ（固定なし） -->
+                    <div class="hot-chips-area" id="hot-chips-area">
+                        <div class="hot-chips-label">🔥 よく検索されているキーワード</div>
+                        <div class="quick-tags" id="hot-chips-list"></div>
                     </div>
                 </div>
             </div>
@@ -1773,7 +1832,7 @@
             </div>
 
             <div class="app-list">
-                <article class="app-card searchable-item" id="app-wildlife-liff" data-category="share" data-keywords="鳥獣害　クマ剝ぎ">
+                <article class="app-card searchable-item" id="app-wildlife-liff" data-category="share" data-keywords="鳥獣害 クマ剝ぎ">
                     <img src="icon_wildlife-liff.jpg" alt="害獣目撃アイコン" class="app-icon" loading="lazy">
                     <div class="app-info">
                         <div class="app-header-line">
@@ -1792,7 +1851,7 @@
                     </div>
                 </article>
 
-                <article class="app-card searchable-item" id="app-wildlife-map" data-category="share" data-keywords="鳥獣害　クマ剝ぎ">
+                <article class="app-card searchable-item" id="app-wildlife-map" data-category="share" data-keywords="鳥獣害 クマ剝ぎ">
                     <img src="icon_wildlife-map.jpg" alt="害獣地図アイコン" class="app-icon" loading="lazy">
                     <div class="app-info">
                         <div class="app-header-line">
@@ -2119,23 +2178,140 @@
 
     <script>
         (function () {
+            // =========================================================
+            // ★ デプロイしたポータル専用GASのウェブアプリURLを設定
+            // =========================================================
+            const PORTAL_GAS_URL = "https://script.google.com/macros/s/AKfycby2E3-zOczDss4b1P1RFYCLCY79rKUzf5cjAA1hSzTN-n9r4Xyyo1s1N-ngAhI5bh8P/exec";
+
             const tabButtons = document.querySelectorAll('.tab-btn');
             const tabPanels = document.querySelectorAll('.tab-panel');
             const searchInput = document.getElementById('app-search-input');
             const clearBtn = document.getElementById('search-clear-btn');
+            const searchGoBtn = document.getElementById('btn-search-go');
             const backBtn = document.getElementById('search-back-btn');
             const searchPanel = document.getElementById('search-results-panel');
             const searchStatusText = document.getElementById('search-status-text');
             const searchResultsList = document.getElementById('search-results-list');
             const searchableItems = Array.from(document.querySelectorAll('.searchable-item'));
-            const quickTags = document.querySelectorAll('.quick-tag');
+            const hotChipsArea = document.getElementById('hot-chips-area');
+            const hotChipsList = document.getElementById('hot-chips-list');
             const scrollLinks = document.querySelectorAll('[data-scroll-target]');
 
             let currentTabId = 'tab-mobile';
+            let hotKeywords = [];
+            let lastLoggedSearchKey = '';
+
+            function isGasConfigured() {
+                return /^https:\/\/script\.google\.com\/macros\/s\/.+/.test(PORTAL_GAS_URL);
+            }
 
             // 文字列の正規化（全角→半角・小文字化）
             function normalizeText(str) {
                 return (str || '').normalize('NFKC').toLowerCase().trim();
+            }
+
+            // クエリ分割（全角スペース対応）
+            function tokenizeQuery(raw) {
+                return String(raw || '')
+                    .replace(/\u3000/g, ' ')
+                    .trim()
+                    .split(/\s+/)
+                    .filter(Boolean);
+            }
+
+            function escapeHtml(str) {
+                return String(str || '').replace(/[&<>"']/g, s => ({
+                    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+                })[s]);
+            }
+
+            // GAS GET通信共通ヘルパー（LGWAN対応）
+            async function getFromGas(paramsObj) {
+                const qs = Object.keys(paramsObj || {})
+                    .map(k => encodeURIComponent(k) + '=' + encodeURIComponent(paramsObj[k]))
+                    .join('&');
+                const url = PORTAL_GAS_URL + '?' + qs + '&t=' + Date.now();
+                const res = await fetch(url, { cache: 'no-store' });
+                return await res.json();
+            }
+
+            // 初期表示時に人気キーワード一覧を取得
+            async function fetchHotKeywords() {
+                if (!isGasConfigured()) return;
+                try {
+                    const data = await getFromGas({ action: 'init' });
+                    if (data && data.ok && Array.isArray(data.hotKeywords)) {
+                        hotKeywords = data.hotKeywords;
+                        renderHotChips();
+                    }
+                } catch (e) {
+                    // オフラインや通信制限時は黙ってスキップ
+                }
+            }
+
+            // 人気キーワードチップの描画
+            function renderHotChips() {
+                if (!hotKeywords || hotKeywords.length === 0) {
+                    hotChipsArea.style.display = 'none';
+                    return;
+                }
+
+                const activeTokens = tokenizeQuery(searchInput.value).map(w => normalizeText(w));
+                hotChipsArea.style.display = 'block';
+                hotChipsList.innerHTML = '';
+
+                hotKeywords.forEach(item => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'quick-tag' + (activeTokens.includes(normalizeText(item.word)) ? ' active' : '');
+                    btn.innerHTML =
+                        `<span>#${escapeHtml(item.word)}</span>` +
+                        `<span class="quick-tag-count">${Number(item.count || 0)}</span>`;
+
+                    btn.addEventListener('click', () => {
+                        if (normalizeText(searchInput.value) === normalizeText(item.word)) {
+                            resetSearch();
+                        } else {
+                            searchInput.value = item.word;
+                            const hits = runSearch(item.word);
+                            if (hits > 0) {
+                                recordSearchKeywordsIfHit(item.word, hits);
+                            }
+                        }
+                    });
+                    hotChipsList.appendChild(btn);
+                });
+            }
+
+            // 検索確定時＆ヒット1件以上のみGASへ記録（GET方式）
+            function recordSearchKeywordsIfHit(rawQuery, matchCount) {
+                if (!matchCount || matchCount <= 0) return;
+
+                const validWords = tokenizeQuery(rawQuery)
+                    .map(w => w.normalize('NFKC').replace(/[!"#$%&'()*+,./:;<=>?@[\\\]^_`{|}~。、！？「」『』（）]/g, '').trim())
+                    .filter(w => w.length >= 2 && w.length <= 12);
+
+                if (validWords.length === 0) return;
+
+                const key = validWords.slice().sort().join('|').toLowerCase();
+                if (key === lastLoggedSearchKey) return;
+                lastLoggedSearchKey = key;
+
+                if (typeof gtag === 'function') {
+                    gtag('event', 'portal_search', {
+                        search_term: validWords.join(' '),
+                        hits: matchCount
+                    });
+                }
+
+                if (!isGasConfigured()) return;
+
+                getFromGas({ action: 'search', words: validWords.join(',') }).then(data => {
+                    if (data && Array.isArray(data.hotKeywords)) {
+                        hotKeywords = data.hotKeywords;
+                        renderHotChips();
+                    }
+                }).catch(() => {});
             }
 
             // タブ切り替え
@@ -2154,6 +2330,8 @@
                     panel.classList.toggle('active', panel.id === tabId);
                 });
 
+                renderHotChips();
+
                 if (scrollToTop) {
                     const tabsEl = document.querySelector('.tabs-wrapper');
                     if (tabsEl) {
@@ -2162,17 +2340,16 @@
                 }
             }
 
-            // 横断検索の実行
+            // 横断検索の実行（ヒット件数を返却）
             function runSearch(rawQuery) {
                 const normalized = normalizeText(rawQuery);
                 clearBtn.style.display = rawQuery.length > 0 ? 'inline-block' : 'none';
 
                 if (!normalized) {
                     activateTab(currentTabId);
-                    return;
+                    return 0;
                 }
 
-                // スペース区切りAND検索に対応
                 const terms = normalized.split(/\s+/).filter(Boolean);
 
                 tabPanels.forEach(panel => panel.classList.remove('active'));
@@ -2203,16 +2380,30 @@
 
                 if (matchCount === 0) {
                     searchResultsList.innerHTML =
-                        '<div class="no-results-box">該当するアプリが見つかりませんでした。別のキーワード（例：立木、丸太、検知、GPS、AI など）でお試しください。</div>';
+                        '<div class="no-results-box">該当するアプリが見つかりませんでした。別のキーワード（例：立木、樹高、直径、検知、GPS など）でお試しください。</div>';
                 }
 
                 searchPanel.style.display = 'block';
+                renderHotChips();
+                return matchCount;
             }
 
-            function escapeHtml(str) {
-                return str.replace(/[&<>"']/g, s => ({
-                    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-                })[s]);
+            // 検索確定処理（Enterキー / 検索ボタン）
+            function commitSearch() {
+                const q = searchInput.value;
+                const hits = runSearch(q);
+                if (hits > 0) {
+                    recordSearchKeywordsIfHit(q, hits);
+                }
+                searchInput.blur();
+            }
+
+            // クリア・戻る処理
+            function resetSearch() {
+                searchInput.value = '';
+                clearBtn.style.display = 'none';
+                lastLoggedSearchKey = '';
+                activateTab(currentTabId);
             }
 
             // タブクリック
@@ -2220,6 +2411,7 @@
                 btn.addEventListener('click', () => {
                     searchInput.value = '';
                     clearBtn.style.display = 'none';
+                    lastLoggedSearchKey = '';
                     activateTab(btn.dataset.tab);
                 });
             });
@@ -2234,32 +2426,27 @@
                 });
             });
 
-            // 検索入力
+            // 入力中はリアルタイム絞り込みのみ（途中ワードはチップ記録しない）
             searchInput.addEventListener('input', (e) => {
                 runSearch(e.target.value);
             });
 
-            // クリア・戻るボタン
-            function resetSearch() {
-                searchInput.value = '';
-                clearBtn.style.display = 'none';
-                activateTab(currentTabId);
-            }
+            // Enter確定でキーワード記録
+            searchInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) {
+                    e.preventDefault();
+                    commitSearch();
+                }
+            });
+
+            // 「検索」ボタン押下でキーワード記録
+            searchGoBtn.addEventListener('click', commitSearch);
 
             clearBtn.addEventListener('click', () => {
                 resetSearch();
                 searchInput.focus();
             });
             backBtn.addEventListener('click', resetSearch);
-
-            // クイック検索タグ
-            quickTags.forEach(tag => {
-                tag.addEventListener('click', () => {
-                    const kw = tag.dataset.keyword;
-                    searchInput.value = kw;
-                    runSearch(kw);
-                });
-            });
 
             // 外部からのハッシュ付きURL（#app-xxx や旧ID等）に対応
             function handleHashNavigation() {
@@ -2307,6 +2494,7 @@
 
             window.addEventListener('hashchange', handleHashNavigation);
             handleHashNavigation();
+            fetchHotKeywords();
         })();
     </script>
 

@@ -13,7 +13,7 @@
         "@type": "WebPage",
         "name": "スマート林業・林業DXツール集",
         "description": "簡単インストールで無料の林業アプリのポータルサイト",
-        "dateModified": "2026-12-06"
+        "dateModified": "2026-12-07"
       }
     </script>
 
@@ -927,7 +927,7 @@
                             id="app-search-input"
                             maxlength="60"
                             autocomplete="off"
-                            placeholder="アプリ横断検索　キーワード入力→検索ボタン→チップ化"
+                            placeholder="アプリ横断検索 キーワード入力→検索ボタン→チップ化"
                             aria-label="アプリ横断検索"
                         >
                         <button type="button" id="search-clear-btn" title="検索をクリア" aria-label="検索をクリア">×</button>
@@ -954,7 +954,7 @@
                     パソコン <span class="tab-count">15</span>
                 </button>
                 <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="tab-share">
-                    情報共有 <span class="tab-count">3</span>
+                    情報共有 <span class="tab-count">4</span>
                 </button>
                 <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="tab-excel">
                     エクセル <span class="tab-count">2</span>
@@ -1828,7 +1828,7 @@
         <!-- 3. 情報共有（LINE LIFF・共有Webアプリ）タブ -->
         <section id="tab-share" class="tab-panel" role="tabpanel">
             <div class="tab-intro">
-                <p>インターネット接続環境で動作し、作業班や家族など仲間内でのLINE共有（LIFF）、地域全体でリアルタイムに確認できるWeb地図、最新の林業ニュースを届けるAIラジオなど、現場の安全確保や情報共有・収集に役立つアプリです。</p>
+                <p>インターネット接続環境で動作し、仲間内でのLINE共有（LIFF）、地域全体で確認できるWeb地図、林業ニュースのAIラジオ、現場の計測結果と証拠写真の即共有など、情報共有・収集に役立つアプリです。</p>
             </div>
 
             <div class="app-list">
@@ -1886,6 +1886,26 @@
                     </div>
                     <div class="qr-code">
                         <img src="qr_forestry-radio.png" alt="モリラジアプリ QRコード" loading="lazy">
+                        <span class="qr-label">スマホで読取</span>
+                    </div>
+                </article>
+
+                <article class="app-card searchable-item" id="app-log-count" data-category="share" data-keywords="検知 検収 椪積">
+                    <img src="icon_log-count.jpg" alt="丸太本数アイコン" class="app-icon" loading="lazy">
+                    <div class="app-info">
+                        <div class="app-header-line">
+                            <h3 class="app-title">丸太本数 v0.3</h3>
+                            <span class="cat-badge badge-share">情報共有</span>
+                        </div>
+                        <p class="app-desc">スマホをかざすだけでAIが丸太の本数をリアルタイムに自動カウントし、連続撮影やパノラマ写真の自動分割集計にも対応します。本数・日時・GPS位置情報を焼き込んだ証拠写真をLINEやGoogleドライブ等へ即共有でき、製材所や合板工場の在庫確認・検収に役立ちます。</p>
+                        <p class="app-meta">使用する機能：カメラ、GPS</p>
+                        <div class="app-actions">
+                            <a href="https://takada291.github.io/log-count/" class="btn" target="_blank" rel="noopener noreferrer">アプリを開く</a>
+                            <a href="https://note.com/takada291/n/nf444a8ceb4b2" class="btn btn-note" target="_blank" rel="noopener noreferrer">使い方（note）</a>
+                        </div>
+                    </div>
+                    <div class="qr-code">
+                        <img src="qr_log-count.png" alt="丸太本数アプリ QRコード" loading="lazy">
                         <span class="qr-label">スマホで読取</span>
                     </div>
                 </article>
@@ -1948,6 +1968,10 @@
             <!-- 更新状況（FAQ他タブの下部へ統合） -->
             <div class="updates-box" id="news-section">
                 <h3>更新状況</h3>
+                <div class="update-item">
+                    <span class="date">2026.12.07</span>
+                    <span>丸太本数アプリを公開。</span>
+                </div>
                 <div class="update-item">
                     <span class="date">2026.11.29</span>
                     <span>モリラジアプリを公開。</span>

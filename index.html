@@ -2230,6 +2230,7 @@
             // ★ デプロイしたポータル専用GASのウェブアプリURLを設定
             // =========================================================
             const PORTAL_GAS_URL = "https://script.google.com/macros/s/AKfycby2E3-zOczDss4b1P1RFYCLCY79rKUzf5cjAA1hSzTN-n9r4Xyyo1s1N-ngAhI5bh8P/exec";
+            const HOT_KW_CACHE_KEY = "forestry_portal_hot_keywords_v1";
 
             const tabButtons = document.querySelectorAll('.tab-btn');
             const tabPanels = document.querySelectorAll('.tab-panel');
@@ -2273,27 +2274,96 @@
                 })[s]);
             }
 
-            // GAS GET通信共通ヘルパー（LGWAN対応）
-            async function getFromGas(paramsObj) {
-                const qs = Object.keys(paramsObj || {})
-                    .map(k => encodeURIComponent(k) + '=' + encodeURIComponent(paramsObj[k]))
-                    .join('&');
-                const url = PORTAL_GAS_URL + '?' + qs + '&t=' + Date.now();
-                const res = await fetch(url, { cache: 'no-store' });
-                return await res.json();
-            }
-
-            // 初期表示時に人気キーワード一覧を取得
-            async function fetchHotKeywords() {
-                if (!isGasConfigured()) return;
+            // =========================================================
+            // 人気キーワードのローカルキャッシュ読み書き
+            // =========================================================
+            function loadCachedHotKeywords() {
                 try {
-                    const data = await getFromGas({ action: 'init' });
-                    if (data && data.ok && Array.isArray(data.hotKeywords)) {
-                        hotKeywords = data.hotKeywords;
+                    const raw = localStorage.getItem(HOT_KW_CACHE_KEY);
+                    if (!raw) return;
+                    const parsed = JSON.parse(raw);
+                    if (parsed && Array.isArray(parsed.hotKeywords) && parsed.hotKeywords.length > 0) {
+                        hotKeywords = parsed.hotKeywords;
                         renderHotChips();
                     }
                 } catch (e) {
-                    // オフラインや通信制限時は黙ってスキップ
+                    // プライベートブラウズ等でlocalStorage不可の場合は無視
+                }
+            }
+
+            function saveCachedHotKeywords(list) {
+                try {
+                    if (!Array.isArray(list) || list.length === 0) {
+                        localStorage.removeItem(HOT_KW_CACHE_KEY);
+                        return;
+                    }
+                    localStorage.setItem(HOT_KW_CACHE_KEY, JSON.stringify({
+                        updatedAt: Date.now(),
+                        hotKeywords: list
+                    }));
+                } catch (e) {
+                    // 保存不可の場合は無視
+                }
+            }
+
+            // =========================================================
+            // タイムアウト＆自動リトライ付き GAS GET通信ヘルパー（LGWAN対応）
+            // =========================================================
+            function waitMs(ms) {
+                return new Promise(resolve => setTimeout(resolve, ms));
+            }
+
+            async function fetchJsonWithTimeout(url, timeoutMs) {
+                if (typeof AbortController === 'undefined') {
+                    const res = await fetch(url, { cache: 'no-store' });
+                    if (!res.ok) throw new Error('HTTP ' + res.status);
+                    return await res.json();
+                }
+
+                const controller = new AbortController();
+                const timerId = setTimeout(() => controller.abort(), timeoutMs);
+                try {
+                    const res = await fetch(url, { cache: 'no-store', signal: controller.signal });
+                    if (!res.ok) throw new Error('HTTP ' + res.status);
+                    return await res.json();
+                } finally {
+                    clearTimeout(timerId);
+                }
+            }
+
+            async function getFromGas(paramsObj, maxRetries = 2, timeoutMs = 8000) {
+                const qs = Object.keys(paramsObj || {})
+                    .map(k => encodeURIComponent(k) + '=' + encodeURIComponent(paramsObj[k]))
+                    .join('&');
+
+                let lastError = null;
+                for (let attempt = 0; attempt <= maxRetries; attempt++) {
+                    try {
+                        const url = PORTAL_GAS_URL + '?' + qs + '&t=' + Date.now();
+                        return await fetchJsonWithTimeout(url, timeoutMs);
+                    } catch (e) {
+                        lastError = e;
+                        if (attempt < maxRetries) {
+                            await waitMs(1500 * (attempt + 1)); // 1.5秒 → 3秒 待って自動リトライ
+                        }
+                    }
+                }
+                throw lastError;
+            }
+
+            // 初期表示時に人気キーワード一覧を取得（キャッシュ即表示＋裏で最新化）
+            async function fetchHotKeywords() {
+                loadCachedHotKeywords();
+                if (!isGasConfigured()) return;
+                try {
+                    const data = await getFromGas({ action: 'init' }, 2, 8000);
+                    if (data && data.ok && Array.isArray(data.hotKeywords)) {
+                        hotKeywords = data.hotKeywords;
+                        saveCachedHotKeywords(hotKeywords);
+                        renderHotChips();
+                    }
+                } catch (e) {
+                    // 全リトライ失敗時はキャッシュ表示（あれば）を維持したまま静かに終了
                 }
             }
 
@@ -2331,7 +2401,7 @@
                 });
             }
 
-            // 検索確定時＆ヒット1件以上のみGASへ記録（GET方式）
+            // 検索確定時＆ヒット1件以上のみGASへ記録（GET方式・1回リトライ付き）
             function recordSearchKeywordsIfHit(rawQuery, matchCount) {
                 if (!matchCount || matchCount <= 0) return;
 
@@ -2354,9 +2424,10 @@
 
                 if (!isGasConfigured()) return;
 
-                getFromGas({ action: 'search', words: validWords.join(',') }).then(data => {
+                getFromGas({ action: 'search', words: validWords.join(',') }, 1, 8000).then(data => {
                     if (data && Array.isArray(data.hotKeywords)) {
                         hotKeywords = data.hotKeywords;
+                        saveCachedHotKeywords(hotKeywords);
                         renderHotChips();
                     }
                 }).catch(() => {});

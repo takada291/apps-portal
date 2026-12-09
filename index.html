@@ -13,7 +13,7 @@
         "@type": "WebPage",
         "name": "スマート林業・林業DXツール集",
         "description": "簡単インストールで無料の林業アプリのポータルサイト",
-        "dateModified": "2026-12-08"
+        "dateModified": "2026-12-09"
       }
     </script>
 
@@ -954,7 +954,7 @@
                     パソコン <span class="tab-count">15</span>
                 </button>
                 <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="tab-share">
-                    情報共有 <span class="tab-count">4</span>
+                    情報共有 <span class="tab-count">5</span>
                 </button>
                 <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="tab-excel">
                     エクセル <span class="tab-count">2</span>
@@ -1828,7 +1828,7 @@
         <!-- 3. 情報共有（LINE LIFF・共有Webアプリ）タブ -->
         <section id="tab-share" class="tab-panel" role="tabpanel">
             <div class="tab-intro">
-                <p>インターネット接続環境で動作し、仲間内でのLINE共有（LIFF）、地域全体で確認できるWeb地図、林業ニュースのAIラジオ、現場の計測結果と証拠写真の即共有など、情報共有・収集に役立つアプリです。</p>
+                <p>インターネット接続環境で動作し、仲間内でのLINE共有（LIFF）、地域全体で確認できるWeb地図、トレイルカメラ写真のAI仕分け、林業ニュースのAIラジオ、現場の計測結果と証拠写真の即共有など、情報共有・収集に役立つアプリです。</p>
             </div>
 
             <div class="app-list">
@@ -1867,6 +1867,26 @@
                     </div>
                     <div class="qr-code">
                         <img src="qr_wildlife-map.png" alt="害獣地図アプリ QRコード" loading="lazy">
+                        <span class="qr-label">スマホで読取</span>
+                    </div>
+                </article>
+
+                <article class="app-card searchable-item" id="app-classify-wildlife" data-category="share" data-keywords="鳥獣害 トレイルカメラ 自動仕分け 空振り">
+                    <img src="icon_class-wildlife.jpg" alt="害獣判定アイコン" class="app-icon" loading="lazy">
+                    <div class="app-info">
+                        <div class="app-header-line">
+                            <h3 class="app-title">害獣判定</h3>
+                            <span class="cat-badge badge-share">情報共有</span>
+                        </div>
+                        <p class="app-desc">トレイルカメラ等で撮影した複数枚の写真をパソコンのブラウザでAIが一括判定し、クマ・シカ・イノシシ・サル・カモシカや空振り写真へ自動仕分けする実験的ツールです。動物あり写真だけの種別フォルダZIP保存やCSV出力にも対応し、鳥獣被害対策や生態調査の仕分け作業を省力化します。</p>
+                        <p class="app-meta">推奨環境：パソコンのブラウザ（ローカル処理・APIキー不要）</p>
+                        <div class="app-actions">
+                            <a href="https://takada291.github.io/classify-wildlife/" class="btn" target="_blank" rel="noopener noreferrer">アプリを開く</a>
+                            <a href="https://note.com/takada291/n/nf4fd5b1cc3ad" class="btn btn-note" target="_blank" rel="noopener noreferrer">使い方（note）</a>
+                        </div>
+                    </div>
+                    <div class="qr-code">
+                        <img src="qr_class-wildlife.png" alt="害獣判定アプリ QRコード" loading="lazy">
                         <span class="qr-label">スマホで読取</span>
                     </div>
                 </article>
@@ -1961,13 +1981,17 @@
                 </div>
                 <div class="faq-item">
                     <span class="faq-question">Q. データのセキュリティは大丈夫ですか？</span>
-                    <p class="faq-answer">入力したデータはブラウザ内のローカルストレージにのみ保存され外部サーバーに送信されることはありません。なお立木評価アプリで林内写真の提供に同意いただいた場合を除きます。</p>
+                    <p class="faq-answer">入力したデータはブラウザ内のローカルストレージにのみ保存され外部サーバーに送信されることはありません。なお立木評価、害獣判定アプリで各種写真の提供に同意いただいた場合を除きます。</p>
                 </div>
             </div>
 
             <!-- 更新状況（FAQ他タブの下部へ統合） -->
             <div class="updates-box" id="news-section">
                 <h3>更新状況</h3>
+                <div class="update-item">
+                    <span class="date">2026.12.09</span>
+                    <span>害獣判定アプリを公開。</span>
+                </div>
                 <div class="update-item">
                     <span class="date">2026.12.07</span>
                     <span>丸太本数アプリを公開。</span>
